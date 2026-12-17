@@ -3,8 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "人民币金额转中文大写的 Node.js 网页",
+  "engines": {
+    "node": ">=22.9.0"
+  },
   "scripts": {
-    "start": "node server.js",
+    "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test"
   }
 }

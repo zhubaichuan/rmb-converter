@@ -5,10 +5,12 @@
 ## 启动
 
 ```bash
+cp .env.example .env
+# 编辑 .env 并替换 ADMIN_PASSWORD
 npm start
 ```
 
-然后访问 <http://localhost:3000>。如需更换端口，可设置 `PORT` 环境变量。
+然后访问 <http://localhost:3000>。`npm start` 会自动读取 `.env`，需要 Node.js 22.9 或更高版本。如需更换端口，可修改 `.env` 中的 `PORT`。
 
 - 人民币大小写转换：<http://localhost:3000/>
 - 工期日历日计算：<http://localhost:3000/calendar.html>
@@ -20,7 +22,7 @@ npm start
 
 留言仅保存在服务器 `data/messages.json`，不会在网站公开展示；该目录不会提交到 Git。每条留言会在后台记录服务器收到连接时的来源 IP 和时间，不信任访客提交的转发 IP 请求头。若服务器位于反向代理后，记录和黑名单检查使用的 IP 可能是代理地址。留言提交前会与 Spamhaus DROP 官方公开 IPv4 网段黑名单核对；名单缓存在 `data/spamhaus-drop.json`，每 6 小时更新，更新失败时继续使用上次缓存。首次启动且黑名单尚未下载时按未命中处理。该名单只覆盖其公布的网络段，不等同于完整的滥用 IP 数据库。留言板最多保留 1,000 条或占用 100 MB；达到上限后自动移除最早留言。昵称最多 40 字，单条留言最多 2,000 字。请勿提交个人敏感信息。
 
-管理员入口位于 `/admin.html`。启动服务前设置至少 16 个字符的 `ADMIN_PASSWORD` 环境变量；登录最多允许每个来源 IP 在 15 分钟内失败 5 次。生产环境应通过 HTTPS 访问（`NODE_ENV=production` 会自动启用安全 Cookie；也可设置 `ADMIN_COOKIE_SECURE=true`）。登录会话保存在服务器内存中，服务重启后需要重新登录。
+管理员入口位于 `/admin.html`。在 `.env` 中设置至少 16 个字符的 `ADMIN_PASSWORD`；登录最多允许每个来源 IP 在 15 分钟内失败 5 次。生产环境应通过 HTTPS 访问（设置 `NODE_ENV=production` 会自动启用安全 Cookie；也可设置 `ADMIN_COOKIE_SECURE=true`）。登录会话保存在服务器内存中，服务重启后需要重新登录。真实 `.env` 已加入 Git 忽略规则；不要将管理员密码提交到仓库。
 
 ## 测试
 
