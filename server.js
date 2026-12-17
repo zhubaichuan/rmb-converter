@@ -1,3 +1,5 @@
+require("./env-loader");
+
 const http = require("node:http");
 const fsPromises = require("node:fs/promises");
 const path = require("node:path");

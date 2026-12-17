@@ -10,7 +10,7 @@ cp .env.example .env
 npm start
 ```
 
-然后访问 <http://localhost:3000>。`npm start` 会自动读取 `.env`，需要 Node.js 22.9 或更高版本。如需更换端口，可修改 `.env` 中的 `PORT`。
+然后访问 <http://localhost:3000>。应用会自动读取 `.env`，需要 Node.js 18 或更高版本。如需更换端口，可修改 `.env` 中的 `PORT`。
 
 - 人民币大小写转换：<http://localhost:3000/>
 - 工期日历日计算：<http://localhost:3000/calendar.html>
