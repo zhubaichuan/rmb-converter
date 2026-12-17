@@ -24,7 +24,49 @@ npm start
 
 管理员入口位于 `/admin.html`。在 `.env` 中设置至少 16 个字符的 `ADMIN_PASSWORD`；登录最多允许每个来源 IP 在 15 分钟内失败 5 次。生产环境应通过 HTTPS 访问（设置 `NODE_ENV=production` 会自动启用安全 Cookie；也可设置 `ADMIN_COOKIE_SECURE=true`）。登录会话保存在服务器内存中，服务重启后需要重新登录。真实 `.env` 已加入 Git 忽略规则；不要将管理员密码提交到仓库。
 
-同机 Nginx 可在 HTTPS 虚拟主机的 `location /` 中使用 `proxy_set_header X-Real-IP $remote_addr;` 与 `proxy_set_header X-Forwarded-Proto $scheme;`，并在 `.env` 启用 `TRUST_LOCAL_PROXY=true`。
+### Nginx 反向代理与 HTTPS
+
+先将域名的 DNS A/AAAA 记录指向服务器，并确认防火墙允许外部访问 80 和 443 端口。安装 Nginx 与 Certbot（以下命令适用于 Debian/Ubuntu）：
+
+```bash
+sudo apt update
+sudo apt install nginx certbot python3-certbot-nginx
+```
+
+创建 `/etc/nginx/sites-available/rmb-converter`，将 `example.com` 替换成自己的域名：
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com www.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+启用站点、检查配置并重新加载 Nginx：
+
+```bash
+sudo ln -s /etc/nginx/sites-available/rmb-converter /etc/nginx/sites-enabled/rmb-converter
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+申请并安装 Let's Encrypt 证书（替换为自己的域名）：
+
+```bash
+sudo certbot --nginx -d example.com -d www.example.com
+```
+
+Certbot 会为站点配置 HTTPS。生产环境 `.env` 设置 `NODE_ENV=production`，启用管理员会话的 Secure Cookie。由于此 Nginx 与 Node.js 同机，另设置 `TRUST_LOCAL_PROXY=true`；应用只会在 TCP 连接来自回环地址时采用 `X-Real-IP`。Nginx 配置必须用 `$remote_addr` 覆盖该请求头，不要将 Node.js 的 3000 端口直接暴露给公网。可用 `sudo certbot renew --dry-run` 检查证书自动续期。
 
 ## 测试
 
