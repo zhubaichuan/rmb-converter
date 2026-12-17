@@ -8,8 +8,12 @@
   }
 })(typeof globalThis === "object" ? globalThis : this, function () {
   const digits = ["零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"];
+  const digitValues = new Map(digits.map((digit, value) => [digit, value]));
   const smallUnits = ["", "拾", "佰", "仟"];
   const groupUnits = ["", "万", "亿", "兆"];
+  const smallUnitValues = new Map([["拾", 10n], ["佰", 100n], ["仟", 1000n]]);
+  const groupUnitValues = new Map([["万", 10000n], ["亿", 100000000n], ["兆", 1000000000000n]]);
+  const maxIntegerAmount = 9999999999999999n;
 
   function convertGroup(group) {
     let result = "";
@@ -83,5 +87,96 @@
     return result;
   }
 
-  return { convertAmount };
+  function parseUppercaseInteger(value) {
+    if (!value) return 0n;
+
+    let total = 0n;
+    let section = 0n;
+    let pendingDigit = null;
+    let previousWasDigit = false;
+    let lastSmallUnit = 10000n;
+    let lastGroupUnit = maxIntegerAmount;
+
+    for (const character of value) {
+      if (digitValues.has(character)) {
+        const digit = digitValues.get(character);
+        if (digit === 0) {
+          pendingDigit = null;
+          previousWasDigit = false;
+          continue;
+        }
+        if (previousWasDigit) throw new TypeError("人民币大写金额格式无效");
+        pendingDigit = BigInt(digit);
+        previousWasDigit = true;
+        continue;
+      }
+
+      if (smallUnitValues.has(character)) {
+        const unit = smallUnitValues.get(character);
+        if (unit >= lastSmallUnit || (pendingDigit === null && !(character === "拾" && section === 0n))) {
+          throw new TypeError("人民币大写金额格式无效");
+        }
+        section += (pendingDigit ?? 1n) * unit;
+        pendingDigit = null;
+        previousWasDigit = false;
+        lastSmallUnit = unit;
+        continue;
+      }
+
+      if (groupUnitValues.has(character)) {
+        const unit = groupUnitValues.get(character);
+        if (unit >= lastGroupUnit) throw new TypeError("人民币大写金额格式无效");
+        section += pendingDigit ?? 0n;
+        if (section === 0n) throw new TypeError("人民币大写金额格式无效");
+        total += section * unit;
+        section = 0n;
+        pendingDigit = null;
+        previousWasDigit = false;
+        lastSmallUnit = 10000n;
+        lastGroupUnit = unit;
+        continue;
+      }
+
+      throw new TypeError("人民币大写金额格式无效");
+    }
+
+    const result = total + section + (pendingDigit ?? 0n);
+    if (result > maxIntegerAmount) throw new RangeError("金额整数部分不能超过 16 位");
+    return result;
+  }
+
+  function uppercaseToAmount(value) {
+    let input = String(value).trim().replace(/\s+/g, "").replace(/^人民币/, "").replace(/圆/g, "元");
+    if (input.endsWith("正")) input = `${input.slice(0, -1)}整`;
+
+    const yuanIndex = input.indexOf("元");
+    if (yuanIndex === -1 || input.indexOf("元", yuanIndex + 1) !== -1) {
+      throw new TypeError("请输入包含“元”的人民币大写金额");
+    }
+
+    const integerPart = parseUppercaseInteger(input.slice(0, yuanIndex));
+    const fraction = input.slice(yuanIndex + 1);
+    let jiao = 0;
+    let fen = 0;
+
+    if (fraction === "整") {
+      return integerPart.toString();
+    }
+
+    if (fraction) {
+      const match = /^(?:([零壹贰叁肆伍陆柒捌玖])角)?(?:零?([零壹贰叁肆伍陆柒捌玖])分)?$/.exec(fraction);
+      if (!match || (!match[1] && !match[2])) {
+        throw new TypeError("人民币大写金额格式无效");
+      }
+      if (match[1]) jiao = digitValues.get(match[1]);
+      if (match[2]) fen = digitValues.get(match[2]);
+    }
+
+    const cents = BigInt(jiao * 10 + fen);
+    if (cents === 0n) return integerPart.toString();
+    const fractionText = cents.toString().padStart(2, "0").replace(/0+$/, "");
+    return `${integerPart}.${fractionText}`;
+  }
+
+  return { convertAmount, uppercaseToAmount };
 });

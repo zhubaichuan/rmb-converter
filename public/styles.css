@@ -100,6 +100,10 @@ form { margin-top: 37px; }
 
 label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; font-weight: 600; }
 
+.conversion-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-bottom: 24px; padding: 4px; border-radius: 9px; background: #f0f2f8; }
+.mode-button { min-height: 38px; border: 0; border-radius: 7px; background: transparent; color: #7d8799; font-size: 12px; }
+.mode-button.active { background: #fff; color: #526be2; font-weight: 600; box-shadow: 0 1px 4px rgba(39, 51, 82, .1); }
+
 .amount-field {
   display: flex;
   height: 58px;
@@ -189,6 +193,7 @@ label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; fo
 .examples { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 21px; color: #929aab; font-size: 11px; }
 .examples button { padding: 5px 9px; border: 1px solid #e7eaf1; border-radius: 20px; background: #fff; color: #66728a; font-size: 11px; }
 .examples button:hover { border-color: #b9c3f4; color: #526be2; }
+.examples[hidden] { display: none; }
 
 .calendar-intro { width: min(100%, 960px); margin: 45px auto 24px; }
 .calendar-intro h1 { margin-top: 12px; }

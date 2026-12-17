@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { convertAmount } = require("../public/converter.js");
+const { convertAmount, uppercaseToAmount } = require("../public/converter.js");
 
 test("converts integer and decimal currency amounts", () => {
   assert.equal(convertAmount("1234.56"), "壹仟贰佰叁拾肆元伍角陆分");
@@ -25,4 +25,24 @@ test("rejects malformed, negative, over-precision, and oversized amounts", () =>
     assert.throws(() => convertAmount(value), TypeError);
   }
   assert.throws(() => convertAmount("10000000000000000"), RangeError);
+});
+
+test("converts uppercase RMB amounts back to exact decimal strings", () => {
+  assert.equal(uppercaseToAmount("壹仟贰佰叁拾肆元伍角陆分"), "1234.56");
+  assert.equal(uppercaseToAmount("壹佰元整"), "100");
+  assert.equal(uppercaseToAmount("零元零伍分"), "0.05");
+  assert.equal(uppercaseToAmount("壹拾元零伍分"), "10.05");
+  assert.equal(uppercaseToAmount("壹圆伍角"), "1.5");
+});
+
+test("round-trips the maximum supported integer without precision loss", () => {
+  const amount = "9999999999999999";
+  assert.equal(uppercaseToAmount(convertAmount(amount)), amount);
+});
+
+test("rejects malformed uppercase RMB input", () => {
+  for (const value of ["", "123元", "壹佰", "壹元伍角整", "壹元叁分角"]) {
+    assert.throws(() => uppercaseToAmount(value), TypeError);
+  }
+  assert.throws(() => uppercaseToAmount("壹京元整"), TypeError);
 });

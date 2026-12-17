@@ -25,10 +25,14 @@
       <section class="converter-card" aria-labelledby="page-title">
         <div class="eyebrow"><span class="eyebrow-dot"></span>金额格式转换</div>
         <h1 id="page-title">人民币大小写转换</h1>
-        <p class="subtitle">快速将数字金额转换为规范的中文大写金额</p>
+        <p class="subtitle">人民币数字金额与中文大写金额双向转换</p>
 
         <form id="converter-form" novalidate>
-          <label for="amount">输入人民币金额</label>
+          <div class="conversion-modes" role="group" aria-label="转换方向">
+            <button class="mode-button active" id="mode-to-uppercase" type="button" aria-pressed="true" data-mode="to-uppercase">数字转大写</button>
+            <button class="mode-button" id="mode-to-number" type="button" aria-pressed="false" data-mode="to-number">大写转数字</button>
+          </div>
+          <label id="amount-label" for="amount">输入人民币金额</label>
           <div class="amount-field">
             <span class="currency-symbol" aria-hidden="true">¥</span>
             <input id="amount" name="amount" type="text" inputmode="decimal"
@@ -47,7 +51,7 @@
 
         <section class="result-panel" aria-live="polite" aria-label="转换结果">
           <div class="result-heading">
-            <span class="result-label"><span class="result-icon" aria-hidden="true">✓</span>人民币大写</span>
+            <span class="result-label"><span class="result-icon" aria-hidden="true">✓</span><span id="result-label">人民币大写</span></span>
             <button class="copy-button" id="copy-button" type="button" disabled>
               <span aria-hidden="true">▢</span> 复制
             </button>
@@ -55,11 +59,17 @@
           <p class="result-value" id="result-value">转换结果将显示在这里</p>
         </section>
 
-        <div class="examples" aria-label="试试这些金额">
+        <div class="examples" id="number-examples" aria-label="试试这些金额">
           <span>试试：</span>
           <button type="button" data-amount="1234.56">1,234.56</button>
           <button type="button" data-amount="10000">10,000</button>
           <button type="button" data-amount="0.05">0.05</button>
+        </div>
+        <div class="examples" id="uppercase-examples" aria-label="试试这些人民币大写金额" hidden>
+          <span>试试：</span>
+          <button type="button" data-uppercase="壹仟贰佰叁拾肆元伍角陆分">壹仟贰佰叁拾肆元伍角陆分</button>
+          <button type="button" data-uppercase="壹佰元整">壹佰元整</button>
+          <button type="button" data-uppercase="零元零伍分">零元零伍分</button>
         </div>
       </section>
 
