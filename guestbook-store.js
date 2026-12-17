@@ -1,6 +1,7 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
+const { isIP } = require("node:net");
 
 const maxStorageBytes = 100 * 1024 * 1024;
 const maxEntries = 1000;
@@ -29,7 +30,8 @@ function createGuestbookStore(filePath, options = {}) {
         typeof message.id !== "string" ||
         typeof message.name !== "string" ||
         typeof message.text !== "string" ||
-        typeof message.createdAt !== "string"
+        typeof message.createdAt !== "string" ||
+        (message.sourceIp !== undefined && typeof message.sourceIp !== "string")
       )
     ) {
       throw new Error("留言数据文件格式无效");
@@ -64,10 +66,13 @@ function createGuestbookStore(filePath, options = {}) {
       return { messages, storageBytes, maxStorageBytes: storageLimit, maxEntries: entryLimit };
     },
 
-    add({ name, text }) {
+    add({ name, text, sourceIp }) {
       return serialize(async () => {
         if (typeof name !== "string" || typeof text !== "string") {
           throw new TypeError("请填写留言内容");
+        }
+        if (typeof sourceIp !== "string" || isIP(sourceIp) === 0) {
+          throw new TypeError("无法识别留言来源 IP");
         }
 
         const normalizedName = name.trim() || "访客";
@@ -85,6 +90,7 @@ function createGuestbookStore(filePath, options = {}) {
           id: randomUUID(),
           name: normalizedName,
           text: normalizedText,
+          sourceIp: sourceIp.startsWith("::ffff:") ? sourceIp.slice(7) : sourceIp,
           createdAt: new Date().toISOString(),
         });
 
@@ -97,7 +103,7 @@ function createGuestbookStore(filePath, options = {}) {
         }
 
         await saveMessages(messages);
-        return { messages, storageBytes, removedCount, maxStorageBytes: storageLimit, maxEntries: entryLimit };
+        return { storageBytes, removedCount, maxStorageBytes: storageLimit, maxEntries: entryLimit };
       });
     },
   };

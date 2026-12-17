@@ -52,13 +52,8 @@ function readJsonBody(request) {
 }
 
 async function handleGuestbookRequest(request, response) {
-  if (request.method === "GET") {
-    sendJson(response, 200, await guestbook.list());
-    return;
-  }
-
   if (request.method !== "POST") {
-    response.writeHead(405, { Allow: "GET, POST" });
+    response.writeHead(405, { Allow: "POST" });
     response.end("Method Not Allowed");
     return;
   }
@@ -69,7 +64,16 @@ async function handleGuestbookRequest(request, response) {
   }
 
   const body = await readJsonBody(request);
-  sendJson(response, 201, await guestbook.add(body));
+  const result = await guestbook.add({
+    name: body.name,
+    text: body.text,
+    sourceIp: request.socket.remoteAddress,
+  });
+  sendJson(response, 201, {
+    success: true,
+    message: "留言已收到",
+    removedCount: result.removedCount,
+  });
 }
 
 const server = http.createServer(async (request, response) => {

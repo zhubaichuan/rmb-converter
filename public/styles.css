@@ -237,7 +237,7 @@ label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; fo
 
 .messages-intro { width: min(100%, 760px); margin: 45px auto 24px; }
 .messages-intro h1 { margin-top: 12px; }
-.guestbook-card, .guestbook-list-section { width: min(100%, 760px); margin: 0 auto; padding: 24px 26px; border: 1px solid #e9ebf2; border-radius: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 28px rgba(39, 51, 82, .045); }
+.guestbook-card { width: min(100%, 760px); margin: 0 auto; padding: 24px 26px; border: 1px solid #e9ebf2; border-radius: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 28px rgba(39, 51, 82, .045); }
 .message-name-row, .message-text-row { margin-bottom: 16px; }
 .message-name-row label, .message-text-row label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: #3b465b; font-size: 12px; font-weight: 600; }
 .message-name-row label span, .message-text-row label span { color: #9aa2b1; font-size: 10px; font-weight: 400; }
@@ -247,24 +247,9 @@ label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; fo
 .message-text-row textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
 .message-field-footer { min-height: 18px; display: flex; justify-content: space-between; gap: 10px; padding-top: 5px; font-size: 10px; }
 .message-error { color: #cf4c57; }
+.submission-status { min-height: 18px; margin: 10px 0 0; color: #388565; font-size: 12px; text-align: center; }
 .character-count { margin-left: auto; color: #9aa2b1; }
 .guestbook-card .convert-button { margin-top: 5px; }
-.guestbook-list-section { margin-top: 18px; }
-.guestbook-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.guestbook-list-heading h2 { margin: 0; color: #27344a; font-size: 16px; }
-.guestbook-list-heading p { margin: 5px 0 0; color: #8992a4; font-size: 11px; }
-.refresh-button { padding: 7px 10px; border: 1px solid #e0e4ef; border-radius: 7px; background: #fff; color: #66728a; font-size: 11px; }
-.refresh-button:disabled { opacity: .6; }
-.storage-meter { height: 5px; overflow: hidden; margin-top: 15px; border-radius: 9px; background: #eef0f5; }
-.storage-meter span { display: block; width: 0; height: 100%; border-radius: inherit; background: #7185e8; transition: width .2s ease; }
-.rollover-note { margin: 8px 0 14px; color: #9aa2b1; font-size: 10px; line-height: 1.6; }
-.message-list { max-height: 430px; overflow-y: auto; margin: 0; padding: 0; list-style: none; scroll-behavior: smooth; }
-.message-item { padding: 14px 2px; border-top: 1px solid #edf0f5; }
-.message-item-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.message-item-heading strong { color: #38455c; font-size: 12px; }
-.message-item-heading time { color: #a0a8b7; font-size: 10px; }
-.message-item > p { margin: 8px 0 0; color: #59667b; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-.empty-messages { padding: 28px 0; color: #9aa2b1; font-size: 12px; text-align: center; }
 
 footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 11px; text-align: center; }
 
@@ -286,7 +271,7 @@ footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 1
   .date-fields .date-entry input[type="text"] { padding: 0 37px 0 7px; font-size: 12px; }
   .date-fields .date-entry input[type="text"]::placeholder { font-size: 9px; }
   .date-picker-button { width: 35px; }
-  .guestbook-card, .guestbook-list-section { padding: 20px 17px; }
+  .guestbook-card { padding: 20px 17px; }
   footer { padding-top: 30px; }
 }
 
@@ -302,9 +287,7 @@ footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 1
   .date-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .date-fields .date-entry input[type="text"] { padding-left: 11px; font-size: 13px; }
   .date-fields .date-entry input[type="text"]::placeholder { font-size: 11px; }
-  .guestbook-card, .guestbook-list-section { padding: 18px 14px; }
-  .message-item-heading { align-items: flex-start; }
-  .message-item-heading time { text-align: right; }
+  .guestbook-card { padding: 18px 14px; }
 }
 
 @media (min-width: 601px) and (max-width: 900px) {
