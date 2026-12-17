@@ -57,7 +57,8 @@ button { cursor: pointer; }
   font-size: 18px;
 }
 
-.top-note { color: #8992a4; font-size: 12px; }
+.top-note { color: #8992a4; font-size: 12px; text-decoration: none; }
+.top-note:hover { color: #526be2; }
 
 .tool-nav { display: flex; align-items: center; gap: 5px; }
 .tool-nav a { padding: 8px 11px; border-radius: 7px; color: #818a9b; font-size: 12px; text-decoration: none; }
@@ -245,7 +246,6 @@ footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 1
 @media (max-width: 600px) {
   .page { width: min(100% - 28px, 840px); }
   .topbar { height: auto; min-height: 66px; flex-wrap: wrap; padding: 12px 0; row-gap: 8px; }
-  .top-note { display: none; }
   .tool-nav { width: 100%; order: 3; justify-content: center; gap: 0; }
   .tool-nav a { padding: 7px 8px; font-size: 11px; }
   .converter-card { margin-top: 37px; padding: 32px 22px 25px; border-radius: 16px; }
