@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>留言管理 · 管理员</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="page admin-page">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="便捷小工具首页">
+          <span class="brand-mark" aria-hidden="true">管</span>
+          <span>便捷小工具</span>
+        </a>
+        <nav class="tool-nav" aria-label="工具导航">
+          <a href="/">人民币转换</a>
+          <a href="/calendar.html">工期日历日</a>
+          <a href="/messages.html">留言板</a>
+        </nav>
+        <a class="top-note" href="https://github.com/zhubaichuan/rmb-converter" target="_blank" rel="noopener noreferrer">本站源码 ↗</a>
+      </header>
+
+      <section class="admin-intro" aria-labelledby="admin-title">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>仅管理员可访问</div>
+        <h1 id="admin-title">留言管理</h1>
+        <p class="subtitle">查看访客留言、提交来源 IP 和时间，或删除留言</p>
+      </section>
+
+      <section class="admin-card" id="login-panel" aria-labelledby="login-title">
+        <h2 id="login-title">管理员登录</h2>
+        <p class="admin-description">使用服务器配置的管理员密码登录。</p>
+        <form id="login-form" novalidate>
+          <label for="admin-password">管理员密码</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" minlength="16" required>
+          <p class="admin-error" id="login-error" role="alert"></p>
+          <button class="convert-button" id="login-button" type="submit">登录管理后台</button>
+        </form>
+      </section>
+
+      <section class="admin-card" id="dashboard-panel" aria-labelledby="messages-title" hidden>
+        <div class="admin-list-heading">
+          <div>
+            <h2 id="messages-title">收到的留言</h2>
+            <p class="admin-description" id="message-count"></p>
+          </div>
+          <button class="refresh-button" id="logout-button" type="button">退出登录</button>
+        </div>
+        <p class="admin-error" id="dashboard-error" role="alert"></p>
+        <ol class="admin-message-list" id="admin-message-list"></ol>
+        <p class="empty-admin-messages" id="empty-admin-messages" hidden>目前没有留言。</p>
+      </section>
+
+      <footer>管理员会话仅保存在当前服务器进程中，重启服务后需重新登录。</footer>
+    </main>
+    <script src="/admin.js"></script>
+  </body>
+</html>

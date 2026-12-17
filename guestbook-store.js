@@ -106,6 +106,18 @@ function createGuestbookStore(filePath, options = {}) {
         return { storageBytes, removedCount, maxStorageBytes: storageLimit, maxEntries: entryLimit };
       });
     },
+
+    remove(id) {
+      return serialize(async () => {
+        if (typeof id !== "string") throw new TypeError("留言编号无效");
+        const messages = await readMessages();
+        const index = messages.findIndex((message) => message.id === id);
+        if (index === -1) return false;
+        messages.splice(index, 1);
+        await saveMessages(messages);
+        return true;
+      });
+    },
   };
 }
 

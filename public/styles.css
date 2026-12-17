@@ -250,6 +250,34 @@ label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; fo
 .submission-status { min-height: 18px; margin: 10px 0 0; color: #388565; font-size: 12px; text-align: center; }
 .character-count { margin-left: auto; color: #9aa2b1; }
 .guestbook-card .convert-button { margin-top: 5px; }
+.admin-entry-link { display: inline-block; margin-top: 12px; color: #818a9b; text-decoration: none; }
+.admin-entry-link:hover { color: #526be2; }
+
+.admin-intro { width: min(100%, 760px); margin: 45px auto 24px; }
+.admin-intro h1 { margin-top: 12px; }
+.admin-card { width: min(100%, 760px); margin: 0 auto 18px; padding: 24px 26px; border: 1px solid #e9ebf2; border-radius: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 28px rgba(39, 51, 82, .045); }
+.admin-card[hidden] { display: none; }
+.admin-card h2 { margin: 0; color: #27344a; font-size: 16px; }
+.admin-description { margin: 6px 0 18px; color: #8992a4; font-size: 12px; }
+.admin-card input[type="password"] { width: 100%; height: 45px; padding: 0 12px; border: 1px solid #dfe3ed; border-radius: 8px; background: #fff; color: #344158; font-size: 14px; }
+.admin-card input[type="password"]:focus { border-color: #7084ee; outline: 0; box-shadow: 0 0 0 3px rgba(112, 132, 238, .12); }
+.admin-card form .convert-button { margin-top: 4px; }
+.admin-error { min-height: 18px; margin: 7px 0; color: #cf4c57; font-size: 12px; }
+.admin-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-list-heading .admin-description { margin-bottom: 0; }
+.admin-message-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.admin-message { padding: 16px 0; border-top: 1px solid #edf0f5; }
+.admin-message-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.admin-message-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; min-width: 0; }
+.admin-message-identity strong { color: #38455c; font-size: 13px; }
+.admin-message-identity span, .admin-message-heading time { color: #8992a4; font-size: 11px; }
+.admin-message-heading time { flex: 0 0 auto; }
+.admin-message-text { margin: 12px 0; color: #4f5c72; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-message-actions { display: flex; justify-content: flex-end; }
+.delete-message-button { padding: 7px 10px; border: 1px solid #efdadd; border-radius: 7px; background: #fff; color: #bd4d59; font-size: 11px; }
+.delete-message-button:hover { background: #fff7f7; }
+.delete-message-button:disabled { cursor: wait; opacity: .6; }
+.empty-admin-messages { padding: 25px 0; color: #9aa2b1; font-size: 12px; text-align: center; }
 
 footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 11px; text-align: center; }
 
@@ -287,7 +315,8 @@ footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 1
   .date-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .date-fields .date-entry input[type="text"] { padding-left: 11px; font-size: 13px; }
   .date-fields .date-entry input[type="text"]::placeholder { font-size: 11px; }
-  .guestbook-card { padding: 18px 14px; }
+  .guestbook-card, .admin-card { padding: 18px 14px; }
+  .admin-message-heading { flex-direction: column; }
 }
 
 @media (min-width: 601px) and (max-width: 900px) {

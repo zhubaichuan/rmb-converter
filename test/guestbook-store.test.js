@@ -50,3 +50,15 @@ test("requires a valid source IP and stores it with the message", async (t) => {
   assert.equal(result.removedCount, 0);
   assert.equal((await store.list()).messages[0].sourceIp, "192.0.2.5");
 });
+
+test("deletes only the requested message", async (t) => {
+  const store = await createTemporaryStore(t);
+  const first = await store.add({ name: "访客", text: "第一条", sourceIp: "192.0.2.1" });
+  const firstId = (await store.list()).messages[0].id;
+  await store.add({ name: "访客", text: "第二条", sourceIp: "192.0.2.2" });
+
+  assert.equal(await store.remove(firstId), true);
+  assert.equal(await store.remove(firstId), false);
+  assert.deepEqual((await store.list()).messages.map((message) => message.text), ["第二条"]);
+  assert.equal(first.removedCount, 0);
+});

@@ -3,11 +3,16 @@ const fsPromises = require("node:fs/promises");
 const path = require("node:path");
 const { createGuestbookStore } = require("./guestbook-store");
 const { createIpBlacklist } = require("./ip-blacklist");
+const { createAdminAuth, minimumPasswordLength } = require("./admin-auth");
 
 const publicDirectory = path.join(__dirname, "public");
 const guestbook = createGuestbookStore(path.join(__dirname, "data", "messages.json"));
 const ipBlacklist = createIpBlacklist({
   cachePath: path.join(__dirname, "data", "spamhaus-drop.json"),
+});
+const adminAuth = createAdminAuth({
+  password: process.env.ADMIN_PASSWORD,
+  secureCookies: process.env.ADMIN_COOKIE_SECURE === "true" || process.env.NODE_ENV === "production",
 });
 const maxRequestBytes = 16 * 1024;
 const contentTypes = {
@@ -85,6 +90,99 @@ async function handleGuestbookRequest(request, response) {
   });
 }
 
+function hasSameOrigin(request) {
+  const origin = request.headers.origin;
+  if (!origin || !request.headers.host) return false;
+  try {
+    const parsedOrigin = new URL(origin);
+    return (parsedOrigin.protocol === "http:" || parsedOrigin.protocol === "https:") &&
+      parsedOrigin.host === request.headers.host;
+  } catch {
+    return false;
+  }
+}
+
+function requireAdmin(request, response) {
+  if (!adminAuth.enabled) {
+    sendJson(response, 503, {
+      error: `管理员功能未启用。请设置至少 ${minimumPasswordLength} 个字符的 ADMIN_PASSWORD。`,
+    });
+    return false;
+  }
+  if (!adminAuth.isAuthorized(request.headers.cookie)) {
+    sendJson(response, 401, { error: "请先登录管理员账号" });
+    return false;
+  }
+  return true;
+}
+
+async function handleAdminRequest(request, response, pathname) {
+  if (!adminAuth.enabled) {
+    requireAdmin(request, response);
+    return;
+  }
+
+  if (pathname === "/api/admin/login" && request.method === "POST") {
+    if (!hasSameOrigin(request)) {
+      sendJson(response, 403, { error: "请求来源无效" });
+      return;
+    }
+    if (!request.headers["content-type"]?.toLowerCase().startsWith("application/json")) {
+      sendJson(response, 415, { error: "请使用 application/json 格式登录" });
+      return;
+    }
+    const body = await readJsonBody(request);
+    const login = adminAuth.verifyPassword(body.password, request.socket.remoteAddress || "unknown");
+    if (!login.authenticated) {
+      sendJson(response, login.locked ? 429 : 401, {
+        error: login.locked ? "登录失败次数过多，请 15 分钟后再试" : "管理员密码不正确",
+      });
+      return;
+    }
+    response.setHeader("Set-Cookie", adminAuth.createSessionCookie());
+    sendJson(response, 200, { success: true });
+    return;
+  }
+
+  if (pathname === "/api/admin/logout" && request.method === "POST") {
+    if (!hasSameOrigin(request)) {
+      sendJson(response, 403, { error: "请求来源无效" });
+      return;
+    }
+    response.setHeader("Set-Cookie", adminAuth.clearSession(request.headers.cookie));
+    sendJson(response, 200, { success: true });
+    return;
+  }
+
+  if (pathname === "/api/admin/messages" && request.method === "GET") {
+    if (!requireAdmin(request, response)) return;
+    sendJson(response, 200, await guestbook.list());
+    return;
+  }
+
+  const deleteMatch = /^\/api\/admin\/messages\/([a-f0-9-]+)$/i.exec(pathname);
+  if (deleteMatch && request.method === "DELETE") {
+    if (!hasSameOrigin(request)) {
+      sendJson(response, 403, { error: "请求来源无效" });
+      return;
+    }
+    if (!requireAdmin(request, response)) return;
+    const removed = await guestbook.remove(deleteMatch[1]);
+    if (!removed) {
+      sendJson(response, 404, { error: "留言不存在或已删除" });
+      return;
+    }
+    sendJson(response, 200, { success: true });
+    return;
+  }
+
+  response.writeHead(405, {
+    Allow: "GET, POST, DELETE",
+    "Cache-Control": "no-store",
+  });
+  response.end("Method Not Allowed");
+}
+
 const server = http.createServer(async (request, response) => {
   let pathname;
   try {
@@ -105,6 +203,20 @@ const server = http.createServer(async (request, response) => {
       }
       console.error("留言服务发生错误:", error);
       sendJson(response, 500, { error: "留言暂时无法处理，请稍后重试" });
+    }
+    return;
+  }
+
+  if (pathname.startsWith("/api/admin/")) {
+    try {
+      await handleAdminRequest(request, response, pathname);
+    } catch (error) {
+      if (error instanceof TypeError || error instanceof RangeError) {
+        sendJson(response, error.statusCode || 400, { error: error.message });
+        return;
+      }
+      console.error("管理员接口发生错误:", error);
+      sendJson(response, 500, { error: "管理员操作失败，请稍后重试" });
     }
     return;
   }
