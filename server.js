@@ -6,6 +6,7 @@ const path = require("node:path");
 const { createGuestbookStore } = require("./guestbook-store");
 const { createIpBlacklist } = require("./ip-blacklist");
 const { createAdminAuth, minimumPasswordLength } = require("./admin-auth");
+const { getClientIp } = require("./client-ip");
 
 const publicDirectory = path.join(__dirname, "public");
 const guestbook = createGuestbookStore(path.join(__dirname, "data", "messages.json"));
@@ -16,6 +17,7 @@ const adminAuth = createAdminAuth({
   password: process.env.ADMIN_PASSWORD,
   secureCookies: process.env.ADMIN_COOKIE_SECURE === "true" || process.env.NODE_ENV === "production",
 });
+const trustLocalProxy = process.env.TRUST_LOCAL_PROXY === "true";
 const maxRequestBytes = 16 * 1024;
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
@@ -74,7 +76,13 @@ async function handleGuestbookRequest(request, response) {
     return;
   }
 
-  if (await ipBlacklist.isBlocked(request.socket.remoteAddress || "")) {
+  const sourceIp = getClientIp(request, { trustLocalProxy });
+  if (!sourceIp) {
+    sendJson(response, 400, { error: "无法识别留言来源 IP" });
+    return;
+  }
+
+  if (await ipBlacklist.isBlocked(sourceIp)) {
     sendJson(response, 403, { error: "当前网络暂不支持提交留言" });
     return;
   }
@@ -83,7 +91,7 @@ async function handleGuestbookRequest(request, response) {
   const result = await guestbook.add({
     name: body.name,
     text: body.text,
-    sourceIp: request.socket.remoteAddress,
+    sourceIp,
   });
   sendJson(response, 201, {
     success: true,
@@ -134,7 +142,10 @@ async function handleAdminRequest(request, response, pathname) {
       return;
     }
     const body = await readJsonBody(request);
-    const login = adminAuth.verifyPassword(body.password, request.socket.remoteAddress || "unknown");
+    const login = adminAuth.verifyPassword(
+      body.password,
+      getClientIp(request, { trustLocalProxy }) || "unknown",
+    );
     if (!login.authenticated) {
       sendJson(response, login.locked ? 429 : 401, {
         error: login.locked ? "登录失败次数过多，请 15 分钟后再试" : "管理员密码不正确",
