@@ -22,7 +22,7 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 
 .page {
-  width: min(100% - 40px, 840px);
+  width: min(calc(100% - 48px), 1120px);
   min-height: 100vh;
   margin: 0 auto;
   display: flex;
@@ -66,7 +66,7 @@ button { cursor: pointer; }
 
 .converter-card {
   width: min(100%, 620px);
-  margin: 66px auto 0;
+  margin: clamp(42px, 8vh, 78px) auto 0;
   padding: 46px 52px 34px;
   border: 1px solid #e9ebf2;
   border-radius: 20px;
@@ -190,11 +190,12 @@ label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; fo
 .examples button { padding: 5px 9px; border: 1px solid #e7eaf1; border-radius: 20px; background: #fff; color: #66728a; font-size: 11px; }
 .examples button:hover { border-color: #b9c3f4; color: #526be2; }
 
-.calendar-intro { width: min(100%, 720px); margin: 45px auto 24px; }
+.calendar-intro { width: min(100%, 960px); margin: 45px auto 24px; }
 .calendar-intro h1 { margin-top: 12px; }
 .counting-note { display: inline-block; margin: 16px 0 0; padding: 7px 10px; border-radius: 6px; background: #eef1ff; color: #586fc9; font-size: 11px; }
-.calendar-tools { width: min(100%, 720px); display: grid; gap: 16px; margin: 0 auto; }
+.calendar-tools { width: min(100%, 960px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; margin: 0 auto; }
 .calendar-card { padding: 22px 26px 23px; border: 1px solid #e9ebf2; border-radius: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 28px rgba(39, 51, 82, .045); }
+.calendar-card:first-child { grid-column: 1 / -1; }
 .calendar-card-heading { display: flex; align-items: flex-start; gap: 13px; }
 .card-number { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border-radius: 9px; background: #eef1ff; color: #586fc9; font-size: 11px; font-weight: 700; }
 .calendar-card h2 { margin: 1px 0 5px; color: #27344a; font-size: 16px; }
@@ -217,9 +218,9 @@ label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; fo
 .calendar-result { display: block; margin-top: 13px; padding: 12px 14px; border: 1px solid #e6e9f4; border-radius: 8px; background: #f8f9fe; color: #a0a8b7; font-size: 13px; }
 .calendar-result.has-result { color: #344eaf; font-weight: 600; }
 
-.messages-intro { width: min(100%, 720px); margin: 45px auto 24px; }
+.messages-intro { width: min(100%, 760px); margin: 45px auto 24px; }
 .messages-intro h1 { margin-top: 12px; }
-.guestbook-card, .guestbook-list-section { width: min(100%, 720px); margin: 0 auto; padding: 24px 26px; border: 1px solid #e9ebf2; border-radius: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 28px rgba(39, 51, 82, .045); }
+.guestbook-card, .guestbook-list-section { width: min(100%, 760px); margin: 0 auto; padding: 24px 26px; border: 1px solid #e9ebf2; border-radius: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 28px rgba(39, 51, 82, .045); }
 .message-name-row, .message-text-row { margin-bottom: 16px; }
 .message-name-row label, .message-text-row label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: #3b465b; font-size: 12px; font-weight: 600; }
 .message-name-row label span, .message-text-row label span { color: #9aa2b1; font-size: 10px; font-weight: 400; }
@@ -251,21 +252,46 @@ label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; fo
 footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 11px; text-align: center; }
 
 @media (max-width: 600px) {
-  .page { width: min(100% - 28px, 840px); }
+  .page { width: min(calc(100% - 28px), 1120px); }
   .topbar { height: auto; min-height: 66px; flex-wrap: wrap; padding: 12px 0; row-gap: 8px; }
+  .brand { font-size: 13px; }
   .tool-nav { width: 100%; order: 3; justify-content: center; gap: 0; }
   .tool-nav a { padding: 7px 8px; font-size: 11px; }
-  .converter-card { margin-top: 37px; padding: 32px 22px 25px; border-radius: 16px; }
+  .converter-card { margin-top: 37px; padding: 30px 22px 25px; border-radius: 16px; }
   form { margin-top: 29px; }
   .field-footer { font-size: 10px; }
   .result-value { font-size: 18px; }
-  .calendar-intro { margin-top: 32px; }
+  .calendar-intro, .messages-intro { margin-top: 32px; }
+  .calendar-tools { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .calendar-card:first-child { grid-column: auto; }
   .calendar-card { padding: 19px 17px 19px; }
   .date-fields { gap: 9px; }
   .date-fields .date-entry input[type="text"] { padding: 0 37px 0 7px; font-size: 12px; }
   .date-fields .date-entry input[type="text"]::placeholder { font-size: 9px; }
   .date-picker-button { width: 35px; }
-  .messages-intro { margin-top: 32px; }
   .guestbook-card, .guestbook-list-section { padding: 20px 17px; }
   footer { padding-top: 30px; }
+}
+
+@media (max-width: 420px) {
+  .page { width: min(calc(100% - 24px), 1120px); }
+  .topbar { padding-top: 9px; }
+  .top-note { font-size: 11px; }
+  .tool-nav a { padding: 7px 7px; font-size: 10px; }
+  .converter-card { padding: 26px 17px 22px; }
+  .amount-field { height: 54px; padding: 0 12px; }
+  .amount-field input::placeholder { font-size: 12px; }
+  .calendar-card { padding: 18px 14px; }
+  .date-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .date-fields .date-entry input[type="text"] { padding-left: 11px; font-size: 13px; }
+  .date-fields .date-entry input[type="text"]::placeholder { font-size: 11px; }
+  .guestbook-card, .guestbook-list-section { padding: 18px 14px; }
+  .message-item-heading { align-items: flex-start; }
+  .message-item-heading time { text-align: right; }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .page { width: min(calc(100% - 40px), 1120px); }
+  .calendar-tools { gap: 14px; }
+  .calendar-card { padding: 21px 20px; }
 }
