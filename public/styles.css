@@ -209,13 +209,44 @@ label { display: block; margin-bottom: 10px; color: #3b465b; font-size: 13px; fo
 .calendar-result { display: block; margin-top: 13px; padding: 12px 14px; border: 1px solid #e6e9f4; border-radius: 8px; background: #f8f9fe; color: #a0a8b7; font-size: 13px; }
 .calendar-result.has-result { color: #344eaf; font-weight: 600; }
 
+.messages-intro { width: min(100%, 720px); margin: 45px auto 24px; }
+.messages-intro h1 { margin-top: 12px; }
+.guestbook-card, .guestbook-list-section { width: min(100%, 720px); margin: 0 auto; padding: 24px 26px; border: 1px solid #e9ebf2; border-radius: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 28px rgba(39, 51, 82, .045); }
+.message-name-row, .message-text-row { margin-bottom: 16px; }
+.message-name-row label, .message-text-row label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: #3b465b; font-size: 12px; font-weight: 600; }
+.message-name-row label span, .message-text-row label span { color: #9aa2b1; font-size: 10px; font-weight: 400; }
+.message-name-row input, .message-text-row textarea { width: 100%; padding: 11px 12px; border: 1px solid #dfe3ed; border-radius: 8px; background: #fff; color: #344158; font-size: 13px; }
+.message-name-row input:focus, .message-text-row textarea:focus { border-color: #7084ee; outline: 0; box-shadow: 0 0 0 3px rgba(112, 132, 238, .12); }
+.message-name-row input::placeholder, .message-text-row textarea::placeholder { color: #b6bdc9; }
+.message-text-row textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+.message-field-footer { min-height: 18px; display: flex; justify-content: space-between; gap: 10px; padding-top: 5px; font-size: 10px; }
+.message-error { color: #cf4c57; }
+.character-count { margin-left: auto; color: #9aa2b1; }
+.guestbook-card .convert-button { margin-top: 5px; }
+.guestbook-list-section { margin-top: 18px; }
+.guestbook-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.guestbook-list-heading h2 { margin: 0; color: #27344a; font-size: 16px; }
+.guestbook-list-heading p { margin: 5px 0 0; color: #8992a4; font-size: 11px; }
+.refresh-button { padding: 7px 10px; border: 1px solid #e0e4ef; border-radius: 7px; background: #fff; color: #66728a; font-size: 11px; }
+.refresh-button:disabled { opacity: .6; }
+.storage-meter { height: 5px; overflow: hidden; margin-top: 15px; border-radius: 9px; background: #eef0f5; }
+.storage-meter span { display: block; width: 0; height: 100%; border-radius: inherit; background: #7185e8; transition: width .2s ease; }
+.rollover-note { margin: 8px 0 14px; color: #9aa2b1; font-size: 10px; line-height: 1.6; }
+.message-list { max-height: 430px; overflow-y: auto; margin: 0; padding: 0; list-style: none; scroll-behavior: smooth; }
+.message-item { padding: 14px 2px; border-top: 1px solid #edf0f5; }
+.message-item-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.message-item-heading strong { color: #38455c; font-size: 12px; }
+.message-item-heading time { color: #a0a8b7; font-size: 10px; }
+.message-item > p { margin: 8px 0 0; color: #59667b; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty-messages { padding: 28px 0; color: #9aa2b1; font-size: 12px; text-align: center; }
+
 footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 11px; text-align: center; }
 
 @media (max-width: 600px) {
   .page { width: min(100% - 28px, 840px); }
-  .topbar { height: 66px; }
+  .topbar { height: auto; min-height: 66px; flex-wrap: wrap; padding: 12px 0; row-gap: 8px; }
   .top-note { display: none; }
-  .tool-nav { gap: 0; }
+  .tool-nav { width: 100%; order: 3; justify-content: center; gap: 0; }
   .tool-nav a { padding: 7px 8px; font-size: 11px; }
   .converter-card { margin-top: 37px; padding: 32px 22px 25px; border-radius: 16px; }
   form { margin-top: 29px; }
@@ -225,5 +256,7 @@ footer { margin: auto auto 22px; padding-top: 40px; color: #a1a8b5; font-size: 1
   .calendar-card { padding: 19px 17px 19px; }
   .date-fields { gap: 9px; }
   .date-fields input { padding: 0 7px; font-size: 12px; }
+  .messages-intro { margin-top: 32px; }
+  .guestbook-card, .guestbook-list-section { padding: 20px 17px; }
   footer { padding-top: 30px; }
 }

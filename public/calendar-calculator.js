@@ -10,7 +10,7 @@
   const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
   function parseDate(value) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    const match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(value);
     if (!match) throw new TypeError("请选择有效日期");
 
     const [, yearText, monthText, dayText] = match;
@@ -38,7 +38,7 @@
     if (!Number.isInteger(year) || year < 1 || year > 9999) {
       throw new RangeError("计算结果超出可支持的日期范围");
     }
-    return `${String(year).padStart(4, "0")}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+    return `${String(year).padStart(4, "0")}/${String(date.getUTCMonth() + 1).padStart(2, "0")}/${String(date.getUTCDate()).padStart(2, "0")}`;
   }
 
   function validateDays(days) {

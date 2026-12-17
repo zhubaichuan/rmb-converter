@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>留言板</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="page messages-page">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="便捷小工具首页">
+          <span class="brand-mark" aria-hidden="true">言</span>
+          <span>便捷小工具</span>
+        </a>
+        <nav class="tool-nav" aria-label="工具导航">
+          <a href="/">人民币转换</a>
+          <a href="/calendar.html">工期日历日</a>
+          <a class="active" href="/messages.html">留言板</a>
+        </nav>
+        <span class="top-note">免费 · 即时 · 安全</span>
+      </header>
+
+      <section class="messages-intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>交流与反馈</div>
+        <h1 id="page-title">留言板</h1>
+        <p class="subtitle">欢迎留下建议或使用反馈，所有访客都可以看到留言</p>
+      </section>
+
+      <section class="guestbook-card" aria-label="发布留言">
+        <form id="message-form" novalidate>
+          <div class="message-name-row">
+            <label for="message-name">昵称 <span>选填，最多 40 字</span></label>
+            <input id="message-name" name="name" type="text" maxlength="40" placeholder="访客">
+          </div>
+          <div class="message-text-row">
+            <label for="message-text">留言内容 <span>最多 2,000 字</span></label>
+            <textarea id="message-text" name="text" maxlength="2000" rows="4" placeholder="写下你的留言…" required></textarea>
+            <div class="message-field-footer">
+              <span class="message-error" id="message-error" role="alert"></span>
+              <span class="character-count" id="character-count">0 / 2,000</span>
+            </div>
+          </div>
+          <button class="convert-button" id="submit-message" type="submit">发布留言 <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+
+      <section class="guestbook-list-section" aria-labelledby="messages-title">
+        <div class="guestbook-list-heading">
+          <div>
+            <h2 id="messages-title">大家的留言</h2>
+            <p id="storage-usage">正在读取留言…</p>
+          </div>
+          <button class="refresh-button" id="refresh-messages" type="button">刷新</button>
+        </div>
+        <div class="storage-meter" role="progressbar" aria-label="留言存储空间使用量" aria-valuemin="0" aria-valuemax="100">
+          <span id="storage-meter-fill"></span>
+        </div>
+        <p class="rollover-note">最多保留 1,000 条留言或 100 MB 数据；达到上限后会自动移除最早的留言。</p>
+        <ol class="message-list" id="message-list" aria-live="polite"></ol>
+        <p class="empty-messages" id="empty-messages" hidden>还没有留言，来写下第一条吧。</p>
+      </section>
+
+      <footer>请勿在留言中填写密码、联系方式等个人敏感信息</footer>
+    </main>
+    <script src="/messages.js"></script>
+  </body>
+</html>
