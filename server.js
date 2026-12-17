@@ -2,9 +2,13 @@ const http = require("node:http");
 const fsPromises = require("node:fs/promises");
 const path = require("node:path");
 const { createGuestbookStore } = require("./guestbook-store");
+const { createIpBlacklist } = require("./ip-blacklist");
 
 const publicDirectory = path.join(__dirname, "public");
 const guestbook = createGuestbookStore(path.join(__dirname, "data", "messages.json"));
+const ipBlacklist = createIpBlacklist({
+  cachePath: path.join(__dirname, "data", "spamhaus-drop.json"),
+});
 const maxRequestBytes = 16 * 1024;
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
@@ -60,6 +64,11 @@ async function handleGuestbookRequest(request, response) {
 
   if (!request.headers["content-type"]?.toLowerCase().startsWith("application/json")) {
     sendJson(response, 415, { error: "请使用 application/json 格式提交留言" });
+    return;
+  }
+
+  if (await ipBlacklist.isBlocked(request.socket.remoteAddress || "")) {
+    sendJson(response, 403, { error: "当前网络暂不支持提交留言" });
     return;
   }
 
@@ -129,4 +138,5 @@ const server = http.createServer(async (request, response) => {
 const port = Number(process.env.PORT) || 3000;
 server.listen(port, () => {
   console.log(`人民币大小写转换网页已启动：http://localhost:${port}`);
+  ipBlacklist.initialize();
 });
