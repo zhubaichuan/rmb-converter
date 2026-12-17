@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>工期日历日计算</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="page calendar-page">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="便捷小工具首页">
+          <span class="brand-mark" aria-hidden="true">日</span>
+          <span>便捷小工具</span>
+        </a>
+        <nav class="tool-nav" aria-label="工具导航">
+          <a href="/">人民币转换</a>
+          <a class="active" href="/calendar.html">工期日历日</a>
+        </nav>
+        <span class="top-note">免费 · 即时 · 安全</span>
+      </header>
+
+      <section class="calendar-intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>日期与工期计算</div>
+        <h1 id="page-title">工期日历日计算</h1>
+        <p class="subtitle">支持日期区间计算、正排结束日期和按竣工日倒排开工日期</p>
+        <p class="counting-note">按日历日计算，开始日和结束日均计入工期</p>
+      </section>
+
+      <div class="calendar-tools">
+        <section class="calendar-card" aria-labelledby="range-title">
+          <div class="calendar-card-heading">
+            <span class="card-number">01</span>
+            <div>
+              <h2 id="range-title">日期区间计算工期</h2>
+              <p>输入开始日期和结束日期，计算包含首尾的日历天数</p>
+            </div>
+          </div>
+          <form id="range-form" class="calendar-form" novalidate>
+            <div class="date-fields">
+              <div>
+                <label for="range-start">开始日期</label>
+                <input id="range-start" name="start" type="date" required>
+              </div>
+              <div>
+                <label for="range-end">结束日期</label>
+                <input id="range-end" name="end" type="date" required>
+              </div>
+            </div>
+            <p class="calendar-error" id="range-error" role="alert"></p>
+            <button class="convert-button" type="submit">计算工期 <span aria-hidden="true">→</span></button>
+            <output class="calendar-result" id="range-result" aria-live="polite">工期结果将显示在这里</output>
+          </form>
+        </section>
+
+        <section class="calendar-card" aria-labelledby="forward-title">
+          <div class="calendar-card-heading">
+            <span class="card-number">02</span>
+            <div>
+              <h2 id="forward-title">正排：开始日期 + 日历天</h2>
+              <p>根据开工日期和工期，计算竣工日期</p>
+            </div>
+          </div>
+          <form id="forward-form" class="calendar-form" novalidate>
+            <div class="date-fields">
+              <div>
+                <label for="forward-start">开始日期</label>
+                <input id="forward-start" name="start" type="date" required>
+              </div>
+              <div>
+                <label for="forward-days">日历天数</label>
+                <input id="forward-days" name="days" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 30" required>
+              </div>
+            </div>
+            <p class="calendar-error" id="forward-error" role="alert"></p>
+            <button class="convert-button" type="submit">计算竣工日期 <span aria-hidden="true">→</span></button>
+            <output class="calendar-result" id="forward-result" aria-live="polite">竣工日期将显示在这里</output>
+          </form>
+        </section>
+
+        <section class="calendar-card" aria-labelledby="backward-title">
+          <div class="calendar-card-heading">
+            <span class="card-number">03</span>
+            <div>
+              <h2 id="backward-title">倒排：竣工日期 - 日历天</h2>
+              <p>根据竣工日期和工期，反推开工日期</p>
+            </div>
+          </div>
+          <form id="backward-form" class="calendar-form" novalidate>
+            <div class="date-fields">
+              <div>
+                <label for="backward-end">竣工日期</label>
+                <input id="backward-end" name="end" type="date" required>
+              </div>
+              <div>
+                <label for="backward-days">日历天数</label>
+                <input id="backward-days" name="days" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 30" required>
+              </div>
+            </div>
+            <p class="calendar-error" id="backward-error" role="alert"></p>
+            <button class="convert-button" type="submit">倒排开工日期 <span aria-hidden="true">→</span></button>
+            <output class="calendar-result" id="backward-result" aria-live="polite">开工日期将显示在这里</output>
+          </form>
+        </section>
+      </div>
+
+      <footer>日期仅在当前浏览器中处理，不会上传或保存</footer>
+    </main>
+    <script src="/calendar-calculator.js"></script>
+    <script src="/calendar.js"></script>
+  </body>
+</html>
