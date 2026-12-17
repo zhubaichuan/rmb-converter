@@ -4,22 +4,95 @@ const resultValue = document.querySelector("#result-value");
 const errorMessage = document.querySelector("#error-message");
 const copyButton = document.querySelector("#copy-button");
 const clearButton = document.querySelector("#clear-button");
-const amountLabel = document.querySelector("#amount-label");
-const inputHint = document.querySelector("#input-hint");
 const resultLabel = document.querySelector("#result-label");
-const convertButton = form.querySelector(".convert-button");
-const numberExamples = document.querySelector("#number-examples");
-const uppercaseExamples = document.querySelector("#uppercase-examples");
-let mode = "to-uppercase";
+const conversionHistory = document.querySelector("#conversion-history");
+const emptyHistory = document.querySelector("#empty-history");
+const clearHistoryButton = document.querySelector("#clear-history");
+const historyStorageKey = "rmb-converter-history";
+const maxHistoryEntries = 5;
+
+function readHistory() {
+  try {
+    const history = JSON.parse(localStorage.getItem(historyStorageKey) || "[]");
+    if (!Array.isArray(history)) return [];
+    return history.filter((entry) =>
+      entry &&
+      typeof entry.input === "string" &&
+      typeof entry.output === "string" &&
+      typeof entry.direction === "string" &&
+      typeof entry.createdAt === "string"
+    ).slice(0, maxHistoryEntries);
+  } catch {
+    return [];
+  }
+}
+
+let history = readHistory();
+
+function renderHistory() {
+  conversionHistory.replaceChildren();
+  emptyHistory.hidden = history.length > 0;
+  for (const entry of history) {
+    const item = document.createElement("li");
+    item.className = "history-item";
+    const values = document.createElement("button");
+    values.className = "history-values";
+    values.type = "button";
+    values.setAttribute("aria-label", `重新显示转换：${entry.input} 转换为 ${entry.output}`);
+    const source = document.createElement("span");
+    source.textContent = entry.input;
+    const arrow = document.createElement("span");
+    arrow.className = "history-arrow";
+    arrow.textContent = "→";
+    const output = document.createElement("span");
+    output.textContent = entry.output;
+    values.append(source, arrow, output);
+    values.addEventListener("click", () => {
+      amountInput.value = entry.input;
+      clearButton.hidden = false;
+      displayConversion(entry);
+    });
+
+    const timestamp = document.createElement("time");
+    timestamp.dateTime = entry.createdAt;
+    timestamp.textContent = new Date(entry.createdAt).toLocaleString("zh-CN", {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    item.append(values, timestamp);
+    conversionHistory.append(item);
+  }
+}
+
+function displayConversion(conversion) {
+  resultValue.textContent = conversion.output;
+  resultValue.classList.remove("placeholder");
+  resultLabel.textContent = conversion.direction === "数字转大写" ? "人民币大写" : "数字金额";
+  copyButton.disabled = false;
+}
+
+function saveHistory(conversion) {
+  history = [
+    { ...conversion, createdAt: new Date().toISOString() },
+    ...history.filter((entry) => entry.input !== conversion.input || entry.output !== conversion.output),
+  ].slice(0, maxHistoryEntries);
+  try {
+    localStorage.setItem(historyStorageKey, JSON.stringify(history));
+    errorMessage.textContent = "";
+  } catch {
+    errorMessage.textContent = "转换成功，但浏览器未能保存历史记录";
+  }
+  renderHistory();
+}
 
 function convert() {
   errorMessage.textContent = "";
   try {
-    resultValue.textContent = mode === "to-uppercase"
-      ? RmbConverter.convertAmount(amountInput.value)
-      : RmbConverter.uppercaseToAmount(amountInput.value);
-    resultValue.classList.remove("placeholder");
-    copyButton.disabled = false;
+    const conversion = RmbConverter.convertAutomatically(amountInput.value);
+    displayConversion(conversion);
+    saveHistory(conversion);
     return true;
   } catch (error) {
     errorMessage.textContent = error.message;
@@ -28,32 +101,6 @@ function convert() {
     copyButton.disabled = true;
     return false;
   }
-}
-
-function setMode(nextMode) {
-  mode = nextMode;
-  const toUppercase = mode === "to-uppercase";
-  amountInput.value = "";
-  amountInput.inputMode = toUppercase ? "decimal" : "text";
-  amountLabel.textContent = toUppercase ? "输入人民币金额" : "输入人民币大写金额";
-  amountInput.placeholder = toUppercase ? "请输入金额，例如 1234.56" : "例如：壹仟贰佰叁拾肆元伍角陆分";
-  inputHint.textContent = toUppercase ? "最多支持 16 位整数和 2 位小数" : "支持“元 / 圆、角、分、整 / 正”";
-  resultLabel.textContent = toUppercase ? "人民币大写" : "数字金额";
-  convertButton.innerHTML = toUppercase
-    ? '转换为人民币大写 <span aria-hidden="true">→</span>'
-    : '转换为数字金额 <span aria-hidden="true">→</span>';
-  numberExamples.hidden = !toUppercase;
-  uppercaseExamples.hidden = toUppercase;
-  document.querySelectorAll("[data-mode]").forEach((button) => {
-    const selected = button.dataset.mode === mode;
-    button.classList.toggle("active", selected);
-    button.setAttribute("aria-pressed", String(selected));
-  });
-  clearButton.hidden = true;
-  errorMessage.textContent = "";
-  resultValue.textContent = "转换结果将显示在这里";
-  resultValue.classList.add("placeholder");
-  copyButton.disabled = true;
 }
 
 form.addEventListener("submit", (event) => {
@@ -76,24 +123,12 @@ clearButton.addEventListener("click", () => {
   copyButton.disabled = true;
 });
 
-document.querySelectorAll("[data-amount]").forEach((button) => {
+document.querySelectorAll("[data-example]").forEach((button) => {
   button.addEventListener("click", () => {
-    amountInput.value = button.dataset.amount;
+    amountInput.value = button.dataset.example;
     clearButton.hidden = false;
     convert();
   });
-});
-
-document.querySelectorAll("[data-uppercase]").forEach((button) => {
-  button.addEventListener("click", () => {
-    amountInput.value = button.dataset.uppercase;
-    clearButton.hidden = false;
-    convert();
-  });
-});
-
-document.querySelectorAll("[data-mode]").forEach((button) => {
-  button.addEventListener("click", () => setMode(button.dataset.mode));
 });
 
 copyButton.addEventListener("click", async () => {
@@ -107,3 +142,16 @@ copyButton.addEventListener("click", async () => {
     errorMessage.textContent = "复制失败，请手动选择并复制结果";
   }
 });
+
+clearHistoryButton.addEventListener("click", () => {
+  history = [];
+  try {
+    localStorage.removeItem(historyStorageKey);
+    errorMessage.textContent = "";
+  } catch {
+    errorMessage.textContent = "无法清除浏览器中的历史记录";
+  }
+  renderHistory();
+});
+
+renderHistory();

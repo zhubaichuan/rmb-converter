@@ -25,27 +25,23 @@
       <section class="converter-card" aria-labelledby="page-title">
         <div class="eyebrow"><span class="eyebrow-dot"></span>金额格式转换</div>
         <h1 id="page-title">人民币大小写转换</h1>
-        <p class="subtitle">人民币数字金额与中文大写金额双向转换</p>
+        <p class="subtitle">输入数字或人民币大写金额，自动识别并转换</p>
 
         <form id="converter-form" novalidate>
-          <div class="conversion-modes" role="group" aria-label="转换方向">
-            <button class="mode-button active" id="mode-to-uppercase" type="button" aria-pressed="true" data-mode="to-uppercase">数字转大写</button>
-            <button class="mode-button" id="mode-to-number" type="button" aria-pressed="false" data-mode="to-number">大写转数字</button>
-          </div>
-          <label id="amount-label" for="amount">输入人民币金额</label>
+          <label id="amount-label" for="amount">输入金额或大写金额</label>
           <div class="amount-field">
             <span class="currency-symbol" aria-hidden="true">¥</span>
             <input id="amount" name="amount" type="text" inputmode="decimal"
-              autocomplete="off" placeholder="请输入金额，例如 1234.56"
+              autocomplete="off" placeholder="例如 1234.56 或 壹仟贰佰叁拾肆元伍角陆分"
               aria-describedby="input-hint error-message">
             <button class="clear-button" id="clear-button" type="button" aria-label="清空金额" hidden>×</button>
           </div>
           <div class="field-footer">
-            <span id="input-hint">最多支持 16 位整数和 2 位小数</span>
+            <span id="input-hint">支持数字金额和人民币中文大写金额</span>
             <span id="error-message" class="error-message" role="alert"></span>
           </div>
           <button class="convert-button" type="submit">
-            转换为人民币大写 <span aria-hidden="true">→</span>
+            自动识别并转换 <span aria-hidden="true">→</span>
           </button>
         </form>
 
@@ -59,18 +55,24 @@
           <p class="result-value" id="result-value">转换结果将显示在这里</p>
         </section>
 
-        <div class="examples" id="number-examples" aria-label="试试这些金额">
+        <div class="examples" aria-label="试试这些金额">
           <span>试试：</span>
-          <button type="button" data-amount="1234.56">1,234.56</button>
-          <button type="button" data-amount="10000">10,000</button>
-          <button type="button" data-amount="0.05">0.05</button>
+          <button type="button" data-example="1234.56">1234.56</button>
+          <button type="button" data-example="壹佰元整">壹佰元整</button>
+          <button type="button" data-example="零元零伍分">零元零伍分</button>
         </div>
-        <div class="examples" id="uppercase-examples" aria-label="试试这些人民币大写金额" hidden>
-          <span>试试：</span>
-          <button type="button" data-uppercase="壹仟贰佰叁拾肆元伍角陆分">壹仟贰佰叁拾肆元伍角陆分</button>
-          <button type="button" data-uppercase="壹佰元整">壹佰元整</button>
-          <button type="button" data-uppercase="零元零伍分">零元零伍分</button>
+      </section>
+
+      <section class="history-panel" aria-labelledby="history-title">
+        <div class="history-heading">
+          <div>
+            <h2 id="history-title">最近转换</h2>
+            <p>保留最近 5 组记录，仅保存在此浏览器</p>
+          </div>
+          <button class="clear-history-button" id="clear-history" type="button">清除历史</button>
         </div>
+        <ol class="conversion-history" id="conversion-history" aria-live="polite"></ol>
+        <p class="empty-history" id="empty-history">暂无转换记录</p>
       </section>
 
       <footer>金额仅在当前浏览器中处理，不会上传或保存</footer>

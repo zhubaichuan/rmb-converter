@@ -178,5 +178,20 @@
     return `${integerPart}.${fractionText}`;
   }
 
-  return { convertAmount, uppercaseToAmount };
+  function convertAutomatically(value) {
+    const input = String(value).trim();
+    if (!input) throw new TypeError("请输入人民币金额");
+
+    if (/^[0-9]/.test(input)) {
+      return { input, output: convertAmount(input), direction: "数字转大写" };
+    }
+
+    if (/^(?:人民币)?[零壹贰叁肆伍陆柒捌玖拾佰仟万亿元圆角分整正\s]+$/.test(input)) {
+      return { input, output: uppercaseToAmount(input), direction: "大写转数字" };
+    }
+
+    throw new TypeError("请输入数字金额或人民币中文大写金额");
+  }
+
+  return { convertAmount, uppercaseToAmount, convertAutomatically };
 });

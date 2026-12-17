@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { convertAmount, uppercaseToAmount } = require("../public/converter.js");
+const { convertAmount, uppercaseToAmount, convertAutomatically } = require("../public/converter.js");
 
 test("converts integer and decimal currency amounts", () => {
   assert.equal(convertAmount("1234.56"), "壹仟贰佰叁拾肆元伍角陆分");
@@ -45,4 +45,18 @@ test("rejects malformed uppercase RMB input", () => {
     assert.throws(() => uppercaseToAmount(value), TypeError);
   }
   assert.throws(() => uppercaseToAmount("壹京元整"), TypeError);
+});
+
+test("automatically detects numeric and uppercase RMB input", () => {
+  assert.deepEqual(convertAutomatically(" 1234.56 "), {
+    input: "1234.56",
+    output: "壹仟贰佰叁拾肆元伍角陆分",
+    direction: "数字转大写",
+  });
+  assert.deepEqual(convertAutomatically("壹仟贰佰叁拾肆元伍角陆分"), {
+    input: "壹仟贰佰叁拾肆元伍角陆分",
+    output: "1234.56",
+    direction: "大写转数字",
+  });
+  assert.throws(() => convertAutomatically("人民币abc"), TypeError);
 });
