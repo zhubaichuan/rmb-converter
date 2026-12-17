@@ -4,7 +4,16 @@ const {
   calculateDuration,
   calculateEndDate,
   calculateStartDate,
+  normalizeDate,
 } = require("../public/calendar-calculator.js");
+
+test("normalizes common year-month-day input formats", () => {
+  assert.equal(normalizeDate("2026年12月17日"), "2026/12/17");
+  assert.equal(normalizeDate("2026年2月7日"), "2026/02/07");
+  assert.equal(normalizeDate("2026-12-17"), "2026/12/17");
+  assert.equal(normalizeDate("2026/2/7"), "2026/02/07");
+  assert.equal(normalizeDate("20261217"), "2026/12/17");
+});
 
 test("counts both the start and end dates as calendar days", () => {
   assert.equal(calculateDuration("2026/12/01", "2026/12/01"), 1);

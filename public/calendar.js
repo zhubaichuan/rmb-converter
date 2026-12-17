@@ -17,6 +17,48 @@ function connectCalendarForm(formId, errorId, resultId, calculate, emptyMessage)
   });
 }
 
+function formatLocalDate(date) {
+  return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+for (const dateEntry of document.querySelectorAll(".date-entry")) {
+  const textInput = dateEntry.querySelector("[data-date-input]");
+  const datePicker = dateEntry.querySelector("[data-date-picker]");
+  const pickerButton = dateEntry.querySelector(".date-picker-button");
+
+  datePicker.value = formatLocalDate(new Date());
+  textInput.value = CalendarCalculator.normalizeDate(datePicker.value.replaceAll("-", "/"));
+
+  function normalizeTextInput() {
+    if (!textInput.value.trim()) return;
+    try {
+      textInput.value = CalendarCalculator.normalizeDate(textInput.value);
+      datePicker.value = textInput.value.replaceAll("/", "-");
+    } catch {
+      textInput.setCustomValidity("请输入有效日期，例如 2026年12月17日");
+      return;
+    }
+    textInput.setCustomValidity("");
+  }
+
+  textInput.addEventListener("blur", normalizeTextInput);
+  textInput.addEventListener("change", normalizeTextInput);
+  textInput.addEventListener("input", () => textInput.setCustomValidity(""));
+
+  datePicker.addEventListener("change", () => {
+    textInput.value = datePicker.value.replaceAll("-", "/");
+  });
+
+  pickerButton.addEventListener("click", () => {
+    if (typeof datePicker.showPicker === "function") {
+      datePicker.showPicker();
+    } else {
+      datePicker.focus();
+      datePicker.click();
+    }
+  });
+}
+
 connectCalendarForm(
   "range-form",
   "range-error",

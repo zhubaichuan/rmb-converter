@@ -9,8 +9,15 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
-  function parseDate(value) {
-    const match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(value);
+  function normalizeDate(value) {
+    if (typeof value !== "string") throw new TypeError("请选择有效日期");
+    const input = value.trim();
+    const match =
+      /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(input) ||
+      /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(input) ||
+      /^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(input) ||
+      /^(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日?$/.exec(input) ||
+      /^(\d{4})(\d{2})(\d{2})$/.exec(input);
     if (!match) throw new TypeError("请选择有效日期");
 
     const [, yearText, monthText, dayText] = match;
@@ -30,6 +37,14 @@
       throw new TypeError("请选择有效日期");
     }
 
+    return `${String(year).padStart(4, "0")}/${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
+  }
+
+  function parseDate(value) {
+    const [year, month, day] = normalizeDate(value).split("/").map(Number);
+    const date = new Date(0);
+    date.setUTCHours(0, 0, 0, 0);
+    date.setUTCFullYear(year, month - 1, day);
     return date;
   }
 
@@ -69,5 +84,5 @@
     return formatDate(completion);
   }
 
-  return { calculateDuration, calculateEndDate, calculateStartDate };
+  return { calculateDuration, calculateEndDate, calculateStartDate, normalizeDate };
 });

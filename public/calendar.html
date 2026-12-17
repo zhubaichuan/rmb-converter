@@ -42,11 +42,19 @@
             <div class="date-fields">
               <div>
                 <label for="range-start">开始日期</label>
-                <input id="range-start" name="start" type="text" inputmode="numeric" placeholder="YYYY/MM/DD" autocomplete="off" required>
+                <div class="date-entry">
+                  <input id="range-start" name="start" type="text" inputmode="numeric" placeholder="YYYY/MM/DD 或 2026年12月17日" autocomplete="off" data-date-input required>
+                  <button class="date-picker-button" type="button" aria-label="从日历选择开始日期">▦</button>
+                  <input class="date-picker-native" type="date" tabindex="-1" aria-label="开始日期日历" data-date-picker>
+                </div>
               </div>
               <div>
                 <label for="range-end">结束日期</label>
-                <input id="range-end" name="end" type="text" inputmode="numeric" placeholder="YYYY/MM/DD" autocomplete="off" required>
+                <div class="date-entry">
+                  <input id="range-end" name="end" type="text" inputmode="numeric" placeholder="YYYY/MM/DD 或 2026年12月17日" autocomplete="off" data-date-input required>
+                  <button class="date-picker-button" type="button" aria-label="从日历选择结束日期">▦</button>
+                  <input class="date-picker-native" type="date" tabindex="-1" aria-label="结束日期日历" data-date-picker>
+                </div>
               </div>
             </div>
             <p class="calendar-error" id="range-error" role="alert"></p>
@@ -67,7 +75,11 @@
             <div class="date-fields">
               <div>
                 <label for="forward-start">开始日期</label>
-                <input id="forward-start" name="start" type="text" inputmode="numeric" placeholder="YYYY/MM/DD" autocomplete="off" required>
+                <div class="date-entry">
+                  <input id="forward-start" name="start" type="text" inputmode="numeric" placeholder="YYYY/MM/DD 或 2026年12月17日" autocomplete="off" data-date-input required>
+                  <button class="date-picker-button" type="button" aria-label="从日历选择开始日期">▦</button>
+                  <input class="date-picker-native" type="date" tabindex="-1" aria-label="开始日期日历" data-date-picker>
+                </div>
               </div>
               <div>
                 <label for="forward-days">日历天数</label>
@@ -92,7 +104,11 @@
             <div class="date-fields">
               <div>
                 <label for="backward-end">竣工日期</label>
-                <input id="backward-end" name="end" type="text" inputmode="numeric" placeholder="YYYY/MM/DD" autocomplete="off" required>
+                <div class="date-entry">
+                  <input id="backward-end" name="end" type="text" inputmode="numeric" placeholder="YYYY/MM/DD 或 2026年12月17日" autocomplete="off" data-date-input required>
+                  <button class="date-picker-button" type="button" aria-label="从日历选择竣工日期">▦</button>
+                  <input class="date-picker-native" type="date" tabindex="-1" aria-label="竣工日期日历" data-date-picker>
+                </div>
               </div>
               <div>
                 <label for="backward-days">日历天数</label>
