@@ -12,6 +12,64 @@ npm start
 
 然后访问 <http://localhost:3000>。应用会自动读取 `.env`，需要 Node.js 18 或更高版本。如需更换端口，可修改 `.env` 中的 `PORT`。
 
+## Linux 后台运行（systemd）
+
+在终端前台执行 `npm start` 时，关闭终端可能会停止网站。要让网站持续运行并在服务器重启后自动启动，可使用 systemd。以下示例假设项目位于 `/opt/rmb-converter`，并使用独立的 `rmb-converter` 系统用户；请按实际安装路径修改命令。
+
+```bash
+sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin rmb-converter
+sudo chown -R root:rmb-converter /opt/rmb-converter
+sudo find /opt/rmb-converter -type d -exec chmod 750 {} \;
+sudo find /opt/rmb-converter -type f -exec chmod 640 {} \;
+sudo chown rmb-converter:rmb-converter /opt/rmb-converter/data
+sudo chmod 750 /opt/rmb-converter/data
+```
+
+`.env` 需要包含 `ADMIN_PASSWORD`，且部署目录和 `.env` 对服务用户组可读；`data/` 必须可由服务用户写入，留言和黑名单缓存保存在这里。
+
+先运行 `which node` 获取 Node.js 的绝对路径，然后创建 `/etc/systemd/system/rmb-converter.service`。以下假设路径为 `/usr/bin/node`：
+
+```ini
+[Unit]
+Description=RMB Converter website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rmb-converter
+Group=rmb-converter
+WorkingDirectory=/opt/rmb-converter
+EnvironmentFile=/opt/rmb-converter/.env
+ExecStart=/usr/bin/node /opt/rmb-converter/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/rmb-converter/data
+
+[Install]
+WantedBy=multi-user.target
+```
+
+加载配置、立即启动服务并设为开机自启：
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now rmb-converter
+sudo systemctl status rmb-converter
+```
+
+查看实时日志、重启或停止服务：
+
+```bash
+sudo journalctl -u rmb-converter -f
+sudo systemctl restart rmb-converter
+sudo systemctl stop rmb-converter
+```
+
 - 人民币大小写转换：<http://localhost:3000/>
 - 工期日历日计算：<http://localhost:3000/calendar.html>
 - 留言板：<http://localhost:3000/messages.html>
