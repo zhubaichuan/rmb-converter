@@ -110,8 +110,9 @@ server {
 }
 ```
 
-修改 `/etc/nginx/sites-available/rmb-converter`
+
 ### Nginx 反向代理与 HTTPS （方式2使用cloudflare 证书）
+修改 `/etc/nginx/sites-available/rmb-converter`
 
 ```nginx
 server {
