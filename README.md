@@ -110,7 +110,7 @@ server {
 }
 ```
 
-
+修改 `/etc/nginx/sites-available/rmb-converter`
 ### Nginx 反向代理与 HTTPS （方式2使用cloudflare 证书）
 
 ```nginx
@@ -161,3 +161,19 @@ npm test
 ```
 
 支持非负金额、最多两位小数，整数部分最多 16 位。
+
+
+
+##后端(查看防火墙端口开放状态,开放端口,debain base)
+
+```bash
+sudo iptables -L INPUT --line-numbers -n
+sudo ss -tlnp | grep -E ':80|:443|:3000'
+
+sudo iptables -I INPUT 5 -p tcp --dport 80 -m state --state NEW -j ACCEPT
+sudo iptables -I INPUT 6 -p tcp --dport 443 -m state --state NEW -j ACCEPT
+sudo netfilter-persistent save 2>/dev/null || true
+
+
+
+```
