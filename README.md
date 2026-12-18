@@ -164,7 +164,8 @@ npm test
 
 
 
-##后端(查看防火墙端口开放状态,开放端口,debain base)
+## 后端
+(查看防火墙端口开放状态,开放端口,debain base)
 
 ```bash
 sudo iptables -L INPUT --line-numbers -n
