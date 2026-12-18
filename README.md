@@ -82,7 +82,7 @@ sudo systemctl stop rmb-converter
 
 管理员入口位于 `/admin.html`。在 `.env` 中设置至少 16 个字符的 `ADMIN_PASSWORD`；登录最多允许每个来源 IP 在 15 分钟内失败 5 次。生产环境应通过 HTTPS 访问（设置 `NODE_ENV=production` 会自动启用安全 Cookie；也可设置 `ADMIN_COOKIE_SECURE=true`）。登录会话保存在服务器内存中，服务重启后需要重新登录。真实 `.env` 已加入 Git 忽略规则；不要将管理员密码提交到仓库。
 
-### Nginx 反向代理与 HTTPS
+### Nginx 反向代理与 HTTPS(方式1，本地Cerbot证书)
 
 先将域名的 DNS A/AAAA 记录指向服务器，并确认防火墙允许外部访问 80 和 443 端口。安装 Nginx 与 Certbot（以下命令适用于 Debian/Ubuntu）：
 
@@ -111,11 +111,29 @@ server {
 ```
 
 
-### Nginx 反向代理与 HTTPS （使用cloudflare 证书）
+### Nginx 反向代理与 HTTPS （方式2使用cloudflare 证书）
+server {
+    listen 80;
+    server_name example.com www.example.com;
+    return 301 https://$host$request_uri;
+}
 
+server {
+    listen 443 ssl;
+    server_name example.com www.example.com;
 
+    ssl_certificate /etc/ssl/cloudflare/example.com.pem;
+    ssl_certificate_key /etc/ssl/cloudflare/example.com.key;
 
-
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
 
 
 启用站点、检查配置并重新加载 Nginx：
