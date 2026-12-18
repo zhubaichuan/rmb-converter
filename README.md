@@ -112,6 +112,8 @@ server {
 
 
 ### Nginx 反向代理与 HTTPS （方式2使用cloudflare 证书）
+
+```nginx
 server {
     listen 80;
     server_name example.com www.example.com;
@@ -134,7 +136,7 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
-
+```
 
 启用站点、检查配置并重新加载 Nginx：
 
