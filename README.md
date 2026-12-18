@@ -110,6 +110,14 @@ server {
 }
 ```
 
+
+### Nginx 反向代理与 HTTPS （使用cloudflare 证书）
+
+
+
+
+
+
 启用站点、检查配置并重新加载 Nginx：
 
 ```bash
