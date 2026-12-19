@@ -109,8 +109,36 @@ server {
     }
 }
 ```
+申请并安装 Let's Encrypt 证书（替换为自己的域名）：
+
+```bash
+sudo certbot --nginx -d example.com -d www.example.com
+```
+
+Certbot 会为站点配置 HTTPS。生产环境 `.env` 设置 `NODE_ENV=production`，启用管理员会话的 Secure Cookie。由于此 Nginx 与 Node.js 同机，另设置 `TRUST_LOCAL_PROXY=true`；应用只会在 TCP 连接来自回环地址时采用 `X-Real-IP`。Nginx 配置必须用 `$remote_addr` 覆盖该请求头，不要将 Node.js 的 3000 端口直接暴露给公网。可用 `sudo certbot renew --dry-run` 检查证书自动续期。
+
+## 测试
+
+```bash
+npm test
+```
+
+支持非负金额、最多两位小数，整数部分最多 16 位。
 
 
+
+## 后端
+(查看防火墙端口开放状态,开放端口,debain base)
+
+```bash
+sudo iptables -L INPUT --line-numbers -n
+sudo ss -tlnp | grep -E ':80|:443|:3000'
+
+sudo iptables -I INPUT 5 -p tcp --dport 80 -m state --state NEW -j ACCEPT
+sudo iptables -I INPUT 6 -p tcp --dport 443 -m state --state NEW -j ACCEPT
+sudo netfilter-persistent save 2>/dev/null || true
+
+```
 ### Nginx 反向代理与 HTTPS （方式2使用cloudflare 证书）
 修改 `/etc/nginx/sites-available/rmb-converter`
 
@@ -145,37 +173,4 @@ server {
 sudo ln -s /etc/nginx/sites-available/rmb-converter /etc/nginx/sites-enabled/rmb-converter
 sudo nginx -t
 sudo systemctl reload nginx
-```
-
-申请并安装 Let's Encrypt 证书（替换为自己的域名）：
-
-```bash
-sudo certbot --nginx -d example.com -d www.example.com
-```
-
-Certbot 会为站点配置 HTTPS。生产环境 `.env` 设置 `NODE_ENV=production`，启用管理员会话的 Secure Cookie。由于此 Nginx 与 Node.js 同机，另设置 `TRUST_LOCAL_PROXY=true`；应用只会在 TCP 连接来自回环地址时采用 `X-Real-IP`。Nginx 配置必须用 `$remote_addr` 覆盖该请求头，不要将 Node.js 的 3000 端口直接暴露给公网。可用 `sudo certbot renew --dry-run` 检查证书自动续期。
-
-## 测试
-
-```bash
-npm test
-```
-
-支持非负金额、最多两位小数，整数部分最多 16 位。
-
-
-
-## 后端
-(查看防火墙端口开放状态,开放端口,debain base)
-
-```bash
-sudo iptables -L INPUT --line-numbers -n
-sudo ss -tlnp | grep -E ':80|:443|:3000'
-
-sudo iptables -I INPUT 5 -p tcp --dport 80 -m state --state NEW -j ACCEPT
-sudo iptables -I INPUT 6 -p tcp --dport 443 -m state --state NEW -j ACCEPT
-sudo netfilter-persistent save 2>/dev/null || true
-
-
-
 ```
