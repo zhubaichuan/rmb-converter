@@ -2,17 +2,24 @@
 
 使用 Node.js 内置 HTTP 模块提供的轻量工具网页，包括人民币数字与中文大写双向转换和工期日历日计算，不需要安装第三方依赖。
 
-## 启动
+## 补充目录
+.gitignore 中文件夹，需要手动创建。  data/
+、、、
+mkdir data
+、、、
+
+## 运行方式1——使用终端在本地3000端口运行
 
 ```bash
 cp .env.example .env
 # 编辑 .env 并替换 ADMIN_PASSWORD
 npm start
 ```
-
 然后访问 <http://localhost:3000>。应用会自动读取 `.env`，需要 Node.js 18 或更高版本。如需更换端口，可修改 `.env` 中的 `PORT`。
 
-## Linux 后台运行（systemd）
+
+
+## 运行方式2——Linux 后台运行（systemd）
 
 在终端前台执行 `npm start` 时，关闭终端可能会停止网站。要让网站持续运行并在服务器重启后自动启动，可使用 systemd。以下示例假设项目位于 `/opt/rmb-converter`，并使用独立的 `rmb-converter` 系统用户；请按实际安装路径修改命令。
 
