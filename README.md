@@ -97,7 +97,7 @@ sudo systemctl stop rmb-converter
 sudo apt update
 sudo apt install nginx certbot python3-certbot-nginx
 ##  sudo apt install nginx  nginx-common  fcgiwrap  nginx-doc  ssl-cert
-
+## Installing dependencies:  libfcgi-bin  libfcgi0t64
 ```
 
 创建 `/etc/nginx/sites-available/rmb-converter`，将 `example.com` 替换成自己的域名：
